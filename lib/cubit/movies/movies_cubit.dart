@@ -22,7 +22,7 @@ class MoviesCubit extends Cubit<MoviesState> {
   Future<void> fetchMovies() async {
     emit(MoviesLoading());
     try {
-      final response = await http.get(Uri.parse('https://yts-proxy.now.sh/list_movies.json'));
+      final response = await http.get(Uri.parse('https://yts.lt/api/v2/list_movies.json'));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         List<MovieModel> movies = (data['data']['movies'] as List)

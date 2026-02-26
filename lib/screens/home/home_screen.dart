@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:carousel_slider/carousel_slider.dart' as carousel;
 import '../../cubit/movies/movies_cubit.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_assets.dart';
 import '../../widget/movie_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,29 +21,40 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+
       create: (context) => MoviesCubit()..fetchMovies(),
       child: Scaffold(
         backgroundColor: AppColors.black,
         body: BlocBuilder<MoviesCubit, MoviesState>(
           builder: (context, state) {
             if (state is MoviesLoading) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.yellow));
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.yellow),
+              );
             } else if (state is MoviesSuccess) {
-              if (_selectedMovieImage.isEmpty) {
+
+              if (_selectedMovieImage.isEmpty && state.movies.isNotEmpty) {
                 _selectedMovieImage = state.movies[0].largeCoverImage;
               }
 
               return Stack(
                 children: [
+
                   _buildBlurredBackground(),
 
                   SafeArea(
                     child: Column(
                       children: [
                         const SizedBox(height: 20),
-                        const Text("AVAILABLE NOW",
-                            style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-                        const Expanded(child: SizedBox()),
+
+
+                        Image.asset(
+                          AppAssets.AvailableNow,
+                          height: 35,
+                          fit: BoxFit.contain,
+                        ),
+
+                        const Spacer(),
 
 
                         carousel.CarouselSlider.builder(
@@ -51,27 +63,42 @@ class _HomeScreenState extends State<HomeScreen> {
                             return MovieCard(movie: state.movies[index]);
                           },
                           options: carousel.CarouselOptions(
-                            height: MediaQuery.of(context).size.height * 0.5,
+                            height: MediaQuery.of(context).size.height * 0.55,
                             enlargeCenterPage: true,
                             viewportFraction: 0.7,
                             onPageChanged: (index, reason) {
                               setState(() {
+
                                 _selectedMovieImage = state.movies[index].largeCoverImage;
                               });
                             },
                           ),
                         ),
 
-                        const SizedBox(height: 30),
-                        const Text("Watch Now", style: TextStyle(color: Colors.white, fontSize: 20)),
-                        const Expanded(child: SizedBox()),
+                        const SizedBox(height: 20),
+
+                        const Text(
+                          "Watch Now",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+
+                        const Spacer(),
                       ],
                     ),
                   ),
                 ],
               );
             } else if (state is MoviesError) {
-              return Center(child: Text(state.message, style: const TextStyle(color: Colors.white)));
+              return Center(
+                child: Text(
+                  state.message,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              );
             }
             return const SizedBox();
           },
@@ -83,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBlurredBackground() {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 600),
       child: Container(
         key: ValueKey(_selectedMovieImage),
         width: double.infinity,
@@ -96,11 +123,14 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(color: Colors.black.withValues(alpha: 0.5)),
+          child: Container(
+            color: Colors.black.withOpacity(0.5),
+          ),
         ),
       ),
     );
   }
+
 
   Widget _buildBottomNav() {
     return BottomNavigationBar(
